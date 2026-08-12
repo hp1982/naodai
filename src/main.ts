@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import systeminformation from 'systeminformation';
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -8,6 +9,24 @@ if (started) {
 }
 
 const createWindow = () => {
+  const si = systeminformation;
+  //获取CPU信息
+  si.cpu()
+  .then((data) => console.log("CPU信息： " + data.manufacturer + " " + data.brand + (data.processors == 1 ? "" : " X "+ data.processors)))
+  .catch((error) => console.error(error));
+
+  //获取内存信息
+  si.mem()
+  .then((data) => console.log("内存信息：" + Math.round(data.total/1024/1024/1024) + "GB"))
+  .catch((error) => console.error(error));
+
+  //获取显卡信息
+  si.graphics()
+  .then((data) => console.log("GPU信息： [" + data.controllers.map(item => item.model).join(" ") + "],显存共" + data.controllers.reduce((sum, item) => {
+      return sum + Math.round(item.vram/1024);
+    }, 0)  + "GB"))
+  .catch((error) => console.error(error));
+
   // Create the browser window.
   const mainWindow = new BrowserWindow({
     width: 800,
